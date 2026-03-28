@@ -5,17 +5,18 @@ import {
   InfoWindow,
   useAdvancedMarkerRef,
 } from "@vis.gl/react-google-maps";
-import { useState } from "react";
 import Link from "next/link";
 import type { ParkingLotWithSpaces } from "@/lib/supabase/types";
 
 type Props = {
   lot: ParkingLotWithSpaces;
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
 };
 
-export function ParkingPin({ lot }: Props) {
+export function ParkingPin({ lot, isOpen, onOpen, onClose }: Props) {
   const [markerRef, marker] = useAdvancedMarkerRef();
-  const [showInfo, setShowInfo] = useState(false);
 
   const availableCount = lot.parking_spaces.filter(
     (s) => s.status === "available"
@@ -26,8 +27,8 @@ export function ParkingPin({ lot }: Props) {
     <>
       <AdvancedMarker
         ref={markerRef}
-        position={{ lat: lot.latitude, lng: lot.longitude }}
-        onClick={() => setShowInfo(true)}
+        position={{ lat: Number(lot.latitude), lng: Number(lot.longitude) }}
+        onClick={onOpen}
       >
         <div
           className={`px-2 py-1 rounded-full text-white text-xs font-bold shadow-lg ${
@@ -38,8 +39,8 @@ export function ParkingPin({ lot }: Props) {
         </div>
       </AdvancedMarker>
 
-      {showInfo && (
-        <InfoWindow anchor={marker} onCloseClick={() => setShowInfo(false)}>
+      {isOpen && (
+        <InfoWindow anchor={marker} onCloseClick={onClose}>
           <div className="p-2 min-w-[180px]">
             <h3 className="font-bold text-sm">{lot.name}</h3>
             <p className="text-xs text-gray-500 mt-1">{lot.address}</p>
